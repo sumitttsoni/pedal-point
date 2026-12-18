@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedal Point - Bicycle Rental System</title>
+  <meta name="description" content="A C++ counter program and MySQL database for Pedal Point, a bicycle rental near the Sabarmati Riverfront, Ahmedabad.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --pp-navy:#1f3a5f; --pp-blue:#2f6fb0; --pp-green:#2e7d5b; --pp-amber:#c77d12; }
+    body { color:#1b2430; }
+    .navbar { background:var(--pp-navy); }
+    .hero { background:linear-gradient(135deg,var(--pp-navy),var(--pp-blue)); color:#fff; padding:4rem 0; }
+    .hero .lead { max-width:42rem; }
+    section { padding:3rem 0; }
+    section:nth-of-type(even) { background:#f4f6f8; }
+    .rate-card { border-top:5px solid var(--pp-blue); }
+    .rate-card.geared { border-top-color:var(--pp-green); }
+    .rate-card.kids { border-top-color:var(--pp-amber); }
+    .rate-card .price { font-size:1.6rem; font-weight:700; }
+    .shot img { background:#14181f; }
+    .diagram { background:#fff; border:1px solid #d8dee6; border-radius:.5rem; padding:.5rem; }
+    img { max-width:100%; height:auto; }
+    pre.code { background:#14181f; color:#e6eaf0; border-radius:.5rem; padding:1rem; overflow-x:auto; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#top">Pedal Point</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#problem">Problem</a></li>
+          <li class="nav-item"><a class="nav-link" href="#bikes">Bikes</a></li>
+          <li class="nav-item"><a class="nav-link" href="#design">Design</a></li>
+          <li class="nav-item"><a class="nav-link" href="#program">Program</a></li>
+          <li class="nav-item"><a class="nav-link" href="#database">Database</a></li>
+          <li class="nav-item"><a class="nav-link" href="#repo">Repository</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="container">
+      <p class="text-uppercase small fw-semibold mb-2 opacity-75">Case study M5-A1 &middot; C++ and MySQL</p>
+      <h1 class="display-5 fw-bold">Pedal Point bicycle rental</h1>
+      <p class="lead mb-4">A counter program that gets every bill and deposit right, and a database the owner can ask questions of at month end. Built for a bike rental near the Sabarmati Riverfront, Ahmedabad.</p>
+      <a href="#program" class="btn btn-light me-2 mb-2">See the program</a>
+      <a href="#database" class="btn btn-outline-light mb-2">See the database</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="problem">
+      <div class="container">
+        <h2 class="mb-3">The problem</h2>
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <p>Mr. Kunal Vyas rents city bikes, geared bikes and kids' bikes by the day. Every rental is written in a register, so:</p>
+            <ul>
+              <li>the long-rental discount and the kids' free day are applied by guesswork,</li>
+              <li>late returns are not charged, and</li>
+              <li>at month end nobody can say which bikes earn the most.</li>
+            </ul>
+            <p class="mb-0">Each kind of bike is priced differently, so the shop needs software that applies the right rule every time and keeps records it can query.</p>
+          </div>
+          <div class="col-lg-5">
+            <div class="card border-0 shadow-sm"><div class="card-body">
+              <h3 class="h6 text-uppercase text-secondary">What was built</h3>
+              <ul class="mb-0">
+                <li><strong>C++ counter program</strong> with a menu, receipts, returns, a report and file saving</li>
+                <li><strong>MySQL database</strong> with a view, a monthly summary, a safe rental procedure and a trigger</li>
+                <li><strong>This page</strong> and a planning board with diagrams</li>
+              </ul>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bikes">
+      <div class="container">
+        <h2 class="mb-4">Three kinds of bike</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+          <div class="col"><div class="card rate-card h-100 shadow-sm"><div class="card-body">
+            <h3 class="h5">City bike</h3>
+            <p class="price mb-1">Rs. 150 <small class="fs-6 fw-normal text-secondary">a day</small></p>
+            <p class="text-secondary small">101 Roadster &middot; 102 Breeze</p>
+            <ul class="mb-0"><li>Deposit Rs. 500</li><li>Maximum 7 days</li><li>Late fee Rs. 300 per extra day</li></ul>
+          </div></div></div>
+          <div class="col"><div class="card rate-card geared h-100 shadow-sm"><div class="card-body">
+            <h3 class="h5">Geared bike</h3>
+            <p class="price mb-1">Rs. 250 <small class="fs-6 fw-normal text-secondary">a day</small></p>
+            <p class="text-secondary small">103 Ridge &middot; 104 Trail</p>
+            <ul class="mb-0"><li><strong>10% off</strong> for 5 or more days</li><li>Deposit Rs. 1,000</li><li>Maximum 10 days</li><li>Late fee Rs. 400 per extra day</li></ul>
+          </div></div></div>
+          <div class="col"><div class="card rate-card kids h-100 shadow-sm"><div class="card-body">
+            <h3 class="h5">Kids bike</h3>
+            <p class="price mb-1">Rs. 100 <small class="fs-6 fw-normal text-secondary">a day</small></p>
+            <p class="text-secondary small">105 Sparky &middot; 106 Tiny</p>
+            <ul class="mb-0"><li><strong>Every 3rd day free</strong></li><li>Deposit Rs. 300</li><li>Maximum 7 days</li><li>Late fee Rs. 150 per extra day</li></ul>
+          </div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="design">
+      <div class="container">
+        <h2 class="mb-2">Design</h2>
+        <p class="text-secondary mb-4">Planned before coding: a Kanban board of user stories, a class diagram for the program and an ER diagram for the database.</p>
+        <h3 class="h5">Class diagram</h3>
+        <p>One abstract <code>Item</code> class holds the private data and the pure virtual <code>charge(days)</code>. Each bike type overrides it with its own pricing rule.</p>
+        <div class="diagram mb-4"><a href="planning/class-diagram.png" target="_blank" rel="noopener" title="Open full size"><img src="planning/class-diagram.png" alt="Class diagram: abstract Item with CityBike, GearedBike and KidsBike derived classes"></a></div>
+        <h3 class="h5">ER diagram</h3>
+        <p>Customers and items each have many rentals, linked by foreign keys.</p>
+        <div class="diagram mb-4"><a href="planning/er-diagram.png" target="_blank" rel="noopener" title="Open full size"><img src="planning/er-diagram.png" alt="ER diagram: customers one-to-many rentals, items one-to-many rentals"></a></div>
+        <h3 class="h5">Kanban board</h3>
+        <div class="diagram"><a href="planning/kanban-board.png" target="_blank" rel="noopener" title="Open full size"><img src="planning/kanban-board.png" alt="Kanban board with nine user stories, all done"></a></div>
+      </div>
+    </section>
+
+    <section id="program">
+      <div class="container">
+        <h2 class="mb-2">The C++ program: tests T1 to T8</h2>
+        <p class="text-secondary mb-4">Run in order from empty data files. Each test uses the state the earlier ones left behind, and the results survive a restart.</p>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T1.png" class="card-img-top" alt="T1 result: Rs. 450.00 + deposit = pay Rs. 950.00" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T1</span>New rental: 101, 3 days</h3>
+              <p class="small text-secondary mb-0">Rs. 450.00 + deposit = pay Rs. 950.00</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T2.png" class="card-img-top" alt="T2 result: 10% geared discount: Rs. 1125.00, pay Rs. 2125.00" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T2</span>New rental: 103, 5 days</h3>
+              <p class="small text-secondary mb-0">10% geared discount: Rs. 1125.00, pay Rs. 2125.00</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T3.png" class="card-img-top" alt="T3 result: 1 free day: Rs. 200.00, pay Rs. 500.00" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T3</span>New rental: 105, 3 days</h3>
+              <p class="small text-secondary mb-0">1 free day: Rs. 200.00, pay Rs. 500.00</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T4.png" class="card-img-top" alt="T4 result: Rejected, item already out" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T4</span>New rental: 101 again</h3>
+              <p class="small text-secondary mb-0">Rejected, item already out</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T5.png" class="card-img-top" alt="T5 result: Rejected, city bike max 7 days" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T5</span>New rental: 102, 8 days</h3>
+              <p class="small text-secondary mb-0">Rejected, city bike max 7 days</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T6.png" class="card-img-top" alt="T6 result: Late fee Rs. 800.00, refund Rs. 200.00" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T6</span>Return rental 2, 7 days</h3>
+              <p class="small text-secondary mb-0">Late fee Rs. 800.00, refund Rs. 200.00</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T7.png" class="card-img-top" alt="T7 result: Items 103 and 104, both available" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T7</span>Search by type 2</h3>
+              <p class="small text-secondary mb-0">Items 103 and 104, both available</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/T8.png" class="card-img-top" alt="T8 result: Out 2 of 6, charges Rs. 1775.00, late fees Rs. 800.00, next ID 4" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">T8</span>Report, then restart</h3>
+              <p class="small text-secondary mb-0">Out 2 of 6, charges Rs. 1775.00, late fees Rs. 800.00, next ID 4</p>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="database">
+      <div class="container">
+        <h2 class="mb-2">The MySQL database: checks D1 to D5</h2>
+        <p class="text-secondary mb-4">Run <code>schema.sql</code>, <code>queries.sql</code> and <code>programs.sql</code>, then these checks.</p>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/D1.png" class="card-img-top" alt="D1 result: City 1 / 750, Geared 1 / 500, Kids 2 / 400, total 1650" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">D1</span>monthly_summary(7, 2026)</h3>
+              <p class="small text-secondary mb-0">City 1 / 750, Geared 1 / 500, Kids 2 / 400, total 1650</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/D2.png" class="card-img-top" alt="D2 result: Rentals 7, 3, 2, total Rs. 1600.00" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">D2</span>View rental_details, Bela</h3>
+              <p class="small text-secondary mb-0">Rentals 7, 3, 2, total Rs. 1600.00</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/D3.png" class="card-img-top" alt="D3 result: Average 425.00; rentals 2, 4, 5, 7" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">D3</span>Rentals above average</h3>
+              <p class="small text-secondary mb-0">Average 425.00; rentals 2, 4, 5, 7</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/D4.png" class="card-img-top" alt="D4 result: Disha only" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">D4</span>Customers with no rentals</h3>
+              <p class="small text-secondary mb-0">Disha only</p>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card shot h-100">
+            <img src="assets/screens/D5.png" class="card-img-top" alt="D5 result: 1st: rental 9 added and 102 locked; 2nd: Item not available, rolled back" loading="lazy">
+            <div class="card-body">
+              <h3 class="h6 mb-1"><span class="badge text-bg-primary me-2">D5</span>new_rental run twice</h3>
+              <p class="small text-secondary mb-0">1st: rental 9 added and 102 locked; 2nd: Item not available, rolled back</p>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="repo">
+      <div class="container">
+        <h2 class="mb-3">Repository</h2>
+        <p>All source code, SQL and planning files are on GitHub.</p>
+        <a class="btn btn-primary mb-4" href="https://github.com/sumitttsoni/pedal-point">github.com/sumitttsoni/pedal-point</a>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <h3 class="h6">Run the program</h3>
+            <pre class="code mb-0">cd program
+g++ -Wall -o rentals rentals.cpp
+./rentals</pre>
+          </div>
+          <div class="col-md-6">
+            <h3 class="h6">Run the SQL, in this order</h3>
+            <pre class="code mb-0">1. database/schema.sql
+2. database/queries.sql
+3. database/programs.sql</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-4 text-center text-secondary small">
+    Pedal Point &middot; Case study M5-A1 &middot; Software Engineering, TOPS Technologies
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
